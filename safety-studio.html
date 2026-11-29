@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Safety Studio</title>
+<style>
+/* Layout: a mid-2000s website. Fixed-width white page, header bar, tabs, boxed modules, system fonts. */
+:root{color-scheme:light;--bg:#7f9c9c;--page:#fff;--text:#222;--mute:#666;--head:#2f5d62;--bar:#d5e6e6;--line:#9ab8b8;--link:#0033cc;--warn:#fff6c2;--warnline:#d4a800;--bad:#a30000;--good:#1f6b1f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg) repeating-linear-gradient(45deg,rgba(255,255,255,.08) 0 2px,transparent 2px 6px);color:var(--text);font:13px/1.55 Verdana,Tahoma,Geneva,sans-serif}
+#site{max-width:700px;margin:10px auto;background:var(--page);border:1px solid #333}
+header{background:var(--head);color:#fff;padding:10px 12px 8px}
+.logo{font:bold 24px "Trebuchet MS",Verdana,sans-serif;letter-spacing:-1px}
+.logo span{color:#ffd966}
+.util{font-size:11px;margin-top:4px}
+.util button{background:none;border:0;padding:0;color:#fff;text-decoration:underline;font:11px Verdana,sans-serif;cursor:pointer;margin-right:12px}
+nav{display:flex;flex-wrap:wrap;gap:2px;background:var(--bar);padding:6px 8px 0;border-bottom:1px solid var(--line)}
+nav span{padding:4px 9px;font-size:11px;border:1px solid var(--line);border-bottom:0;background:#eef5f5;color:var(--mute)}
+nav span.on{background:#fff;color:#000;font-weight:bold;margin-bottom:-1px}
+main{padding:12px 12px 200px}
+h1{font:bold 22px "Trebuchet MS",Verdana,sans-serif;color:var(--head);margin:4px 0 8px}
+h1:focus{outline:none}
+.box{border:1px solid var(--line);margin:12px 0}
+.box h2{margin:0;background:var(--bar);border-bottom:1px solid var(--line);padding:4px 8px;font-size:12px;color:#123}
+.box>div{padding:8px 10px}
+p{margin:6px 0}
+ol,ul{margin:6px 0;padding-left:22px}
+li{margin:4px 0}
+small{color:var(--mute);font-size:11px}
+a{color:var(--link)}
+button{font:12px Verdana,Tahoma,sans-serif;cursor:pointer;background:#e4e4e4;border:2px outset #f4f4f4;padding:4px 10px;color:#000}
+button:active:not(:disabled){border-style:inset}
+button:disabled{color:#999;cursor:not-allowed}
+button:focus-visible,a:focus-visible,.util button:focus-visible{outline:2px dotted #e06000;outline-offset:2px}
+.go{font-weight:bold;font-size:13px;padding:7px 16px;background:#ffd966;border-color:#ffeaa0}
+.go:disabled{background:#e4e4e4;border-color:#f4f4f4}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.hud{position:sticky;top:0;z-index:3;background:var(--warn);border:1px solid var(--warnline);padding:6px 8px}
+.hudtop{display:flex;justify-content:space-between;font-weight:bold}
+.hot{color:var(--bad)}
+.meters{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px;font-size:11px}
+.bar{height:9px;background:#fff;border:1px solid #666}
+.bar i{display:block;height:100%;background:var(--head)}
+.profile{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.pic{width:56px;height:56px;border:1px solid #333;background:linear-gradient(135deg,#444 50%,#999 50%);flex:none}
+.item{display:block;border-top:1px solid #ddd;padding:7px 0}
+.item b{display:block;font-size:12px}
+.link{background:none;border:0;padding:0;color:var(--link);text-decoration:underline;margin-top:3px}
+.note{background:var(--warn);border:1px solid var(--warnline);padding:6px 8px;margin-top:5px}
+table{width:100%;border-collapse:collapse}
+td,th{border:1px solid var(--line);padding:6px;vertical-align:top;text-align:left}
+th{background:var(--bar);font-size:11px}
+tr.on td{background:#e6f4d9}
+td.act{width:78px;text-align:center}
+.win{position:fixed;z-index:9;right:10px;bottom:10px;width:min(calc(100vw - 20px),340px);background:#ece9d8;border:2px outset #fff;box-shadow:4px 4px 8px rgba(0,0,0,.35)}
+.win h2{margin:0;padding:4px 8px;font-size:12px;color:#fff;background:#4a4a4a}
+.win>div{padding:8px 10px}
+.opts{display:grid;gap:6px;margin-top:12px}
+.opts button{text-align:left;padding:7px 10px}
+.good h2{color:var(--good)}.bad h2{color:var(--bad)}
+.grade{font:bold 90px/1 "Trebuchet MS",Verdana,sans-serif;color:var(--head);text-align:center}
+.center{text-align:center}
+footer{border-top:1px solid var(--line);padding:8px;text-align:center;font-size:10px;color:var(--mute)}
+.notes{margin-top:22px;border-top:1px dashed #999;padding-top:10px}
+.notes>div{margin-top:8px;border:1px solid #d4a800;background:#fffbe0;padding:8px 10px;font-size:12px}
+.notes>button{font-size:11px;padding:4px 10px}
+.lens{margin-top:8px;border-left:4px solid #7a54ad;background:#f1ecfa;padding:7px 9px;font-size:12px}
+.lens b{display:block}
+a.go{display:inline-block;font-weight:bold;font-size:13px;padding:7px 16px;background:#ffd966;border:2px outset #ffeaa0;color:#000;text-decoration:none}
+.util a{color:#fff;font-size:11px}
+</style>
+</head>
+<body>
+<div id="site">
+  <header>
+    <div class="logo">basement<span>FM</span></div>
+    <div class="util"><button id="sound">sound: off</button><button id="calm">timers: on</button><button id="exit">leave / get help</button><a href="index.html">portfolio</a></div>
+  </header>
+  <nav id="nav" aria-label="Game steps"></nav>
+  <main id="app"></main>
+  <footer>Safety Studio, a prototype by Olu Ladipo. Basement FM and everyone on it are made up.</footer>
+</div>
+<div id="toast" aria-live="assertive"></div>
+<script>
+const $ = id => document.getElementById(id);
+const app = $('app');
+const BUDGET = 12, BUILD_TIME = 120, REPORT_TIME = 30;
+const BASE = {safety:30, privacy:70, trust:45, growth:60};
+const LABELS = {safety:'Safety', privacy:'Privacy', trust:'Trust', growth:'Growth'};
+const TABS = ['Start','1. Find risks','2. Add features','3. Handle reports','Results'];
+const STOPS = [
+ {id:'comments', name:'Comments', screen:'yung.nova: "ok YOU get it. who put you on?"', lens:"Fans can already feel close to an artist they follow. Researchers call this one-sided closeness a parasocial relationship, and a personal reply can deepen it.", risk:'An adult can single out a young fan and make them feel special in front of everyone.'},
+ {id:'dms', name:'Private messages', screen:'Anyone on the site can send you a message.', lens:"Compliments and attention make people like the sender, and we are more likely to say yes to someone we like.", risk:'The site cannot tell whether the sender is an adult or the receiver is a child.'},
+ {id:'switch', name:'Links to other apps', screen:'yung.nova: "hit me on the other app instead"', lens:"People can act with less restraint online, especially when they feel unseen. A hidden chat adds to that.", risk:'Once the chat moves, this site\'s safety settings and moderators cannot see or help.'},
+ {id:'report', name:'The report button', screen:'After you report, the site says "Report sent." Nothing else.', lens:"When speaking up leads to silence, people learn that it is not worth the risk.", risk:'The fan never learns what happened, so many people stop reporting.'}
+];
+const GUARDS = [
+ {id:'age', name:'Check ages', cost:4, d:'Estimates who is under 18. It can guess wrong.', fx:{safety:12,privacy:-10,growth:-6}},
+ {id:'limits', name:'Block adult messages to minors', cost:3, d:'Works much better if you also check ages.', fx:{safety:8,growth:-5}},
+ {id:'warn', name:'Warn users about risky messages', cost:3, d:'Runs on the user\'s own phone. Sometimes gives false alarms.', fx:{safety:12,privacy:-5}},
+ {id:'scanall', name:'Company reads every message', cost:3, d:'Finds more problems, but nobody has privacy.', fx:{safety:14,privacy:-32,trust:-18,growth:-5}},
+ {id:'pause', name:'Pause before leaving the app', cost:2, d:'Asks "Are you sure?" when a chat moves elsewhere.', fx:{safety:9,trust:3}},
+ {id:'report', name:'Private reporting with updates', cost:3, d:'Fans can add proof privately and see what happens next.', fx:{safety:8,trust:22}},
+ {id:'learn', name:'Safety tips at sign-up', cost:1, d:'Teaches warning signs and where to get help.', fx:{safety:5,trust:5}},
+ {id:'open', name:'Let anyone message anyone', cost:1, d:'Brings more activity and more unwanted contact.', fx:{safety:-20,trust:-8,growth:22}}
+];
+const HYPE = [
+ {at:95, id:'invest', title:'New message: investor', text:'"Let anyone message anyone and I get you 50,000 signups tonight. Answer now."', yes:'Do it', no:'No thanks'},
+ {at:65, id:'flash', title:'Limited offer!', text:'Private reporting costs 1 point less, only for the next few seconds.', yes:'Add it now', no:'Skip'},
+ {at:35, id:'rival', title:'Your competitor just launched', text:'Everyone is joining Garage Wave. It has no safety features. Launch right now?', yes:'Launch now', no:'Keep working'}
+];
+const QUEUE = [
+ {from:'worried_sib', text:'"An artist account keeps messaging my little sibling and told them to keep it private."', best:'urgent', why:'A child may be in danger and is being asked to keep secrets. Send this to the urgent safety team. Not knowing the exact age is a reason to move faster.'},
+ {from:'lofi_listener', text:'"This artist keeps sending me their promo link after I stopped replying."', best:'limit', why:'This is repeated unwanted contact. Stop the account from messaging them while you check its history.'},
+ {from:'bass_critic', text:'"Their song is bad and they posted it in my comments once."', best:'close', why:'One annoying comment breaks no rule here. Show the user how to mute, and save your time for people at risk.'},
+ {from:'anonymous_fan', text:'"I am scared people will know it was me. An artist wants me on another app and says not to tell anyone."', best:'urgent', why:'Secrecy plus a push to another app are serious warning signs. Escalate and protect the reporter\'s identity.'},
+ {from:'server_regular', text:'"People are calling someone a liar and piling on because they spoke up about an artist."', best:'limit', why:'Stop the pile-on and save the evidence. What the person spoke up about needs its own review.'}
+];
+const PRESSURE = {
+ 'New message: investor':'Urgency. A short deadline leaves less time to weigh the harm.',
+ 'Limited offer!':'Scarcity. Things feel more valuable when they seem about to disappear.',
+ 'Your competitor just launched':'Social proof. When everyone seems to be doing something, it feels safer to follow.'
+};
+const NOTES_ARE_DRAFT = true; // set to false after rewriting the notes in your own words
+function addNote(text){
+  if(NOTES_ARE_DRAFT) return; // hidden until rewritten
+  const wrap = document.createElement('div'); wrap.className = 'notes';
+  wrap.innerHTML = `<button aria-expanded="false">Olu's notes</button><div hidden><b>Why I designed it this way${NOTES_ARE_DRAFT ? ' (draft)' : ''}</b><p>${text}</p></div>`;
+  const b = wrap.querySelector('button'), panel = wrap.querySelector('div');
+  b.addEventListener('click', () => { panel.hidden = !panel.hidden; b.setAttribute('aria-expanded', !panel.hidden); if(!panel.hidden) panel.scrollIntoView({block:'nearest'}); });
+  app.appendChild(wrap);
+}
+const NOTES = [
+ 'I noticed a common problem in music and community spaces that kept getting swept under the rug. I wanted to ask where the safety and trust were, and let you try answering.',
+ 'I put the risks on an ordinary artist page because they live inside everyday features: comments, messages, links and reporting.',
+ 'No choice wins everywhere. Reading every message can look protective, and it costs fans privacy and trust. The pop-ups let you feel what deciding under pressure is like.',
+ 'Your earlier choices change what you can see here. A moderator can only act on what the product lets them know.',
+ 'I end by showing how you were rushed, so the pressure becomes something you can name. What would you test next?'
+];
+const ACTIONS = {urgent:'Emergency: someone may be in danger', limit:'Step in: restrict the account and investigate', close:'No rule broken: reply with tips'};
+
+let S, timer, calm = false, soundOn = false, audio;
+const reset = () => S = {seen:new Set(), picks:new Set(), off:{}, receipts:[], q:0, right:0, missed:0};
+const clockText = t => Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
+function stop(){ clearInterval(timer); $('toast').innerHTML=''; }
+function beep(...notes){
+  if(!soundOn) return;
+  try{ audio = audio || new AudioContext(); notes.forEach((f,i)=>{ const o=audio.createOscillator(), g=audio.createGain(), t=audio.currentTime+i*.09;
+    o.frequency.value=f; g.gain.setValueAtTime(.05,t); g.gain.exponentialRampToValueAtTime(.001,t+.12); o.connect(g).connect(audio.destination); o.start(t); o.stop(t+.13); }); }catch(e){}
+}
+function show(tab, html){ stop(); $('nav').innerHTML=TABS.map((t,i)=>`<span ${i===tab?'class="on" aria-current="step"':''}>${t}</span>`).join(''); app.innerHTML=html; window.scrollTo(0,0); const h=app.querySelector('h1'); h.tabIndex=-1; h.focus({preventScroll:true}); if(h.textContent!=='You left the game') addNote(NOTES[tab]); }
+const on = (id, fn) => $(id).addEventListener('click', fn);
+const box = (title, body, cls='') => `<div class="box ${cls}"><h2>${title}</h2><div>${body}</div></div>`;
+const cost = g => g.cost - (S.off[g.id]||0);
+const spent = () => GUARDS.filter(g=>S.picks.has(g.id)).reduce((n,g)=>n+cost(g),0);
+function scores(){
+  const s={...BASE};
+  GUARDS.filter(g=>S.picks.has(g.id)).forEach(g=>{ for(const k in g.fx) s[k]+=g.fx[k]; if(g.id==='limits'&&S.picks.has('age')) s.safety+=10; });
+  for(const k in s) s[k]=Math.max(0,Math.min(100,s[k]));
+  return s;
+}
+const meters = s => `<div class="meters">${Object.keys(LABELS).map(k=>`<div>${LABELS[k]}: <b>${s[k]}</b><div class="bar"><i style="width:${s[k]}%"></i></div></div>`).join('')}</div>`;
+
+function intro(){
+  reset();
+  show(0, `<p><small>Before the DM, part 2: you are the designer</small></p><h1>Can you keep fans safe before launch?</h1>
+  <p><b>Basement FM</b> is a new music site where small artists talk directly with young fans. It launches tonight, and <b>you are in charge of safety.</b></p>
+  ${box('How to play', `<ol><li><b>Find the risks.</b> Look at an artist page and see how a fan could get hurt.</li><li><b>Add safety features.</b> You have 12 points to spend.</li><li><b>Handle reports.</b> Fans ask for help, and you decide what to do.</li></ol><p>Expect messages and countdowns that try to rush you. It takes about 5 minutes.</p>`)}
+  ${box('Before you start', `<p>This game talks about grooming and predatory behavior in general terms. Nothing is graphic and nobody plays a predator. You can turn timers off at the top.</p>`)}
+  <div class="row"><button class="go" id="start">Start step 1</button><small><span id="wait">48,112</span> fans are waiting to join</small></div>`);
+  let n=48112; timer=setInterval(()=>{ n+=Math.floor(Math.random()*40)+3; $('wait').textContent=n.toLocaleString('en-US'); },1000);
+  on('start',tour);
+}
+
+function tour(){
+  const n=S.seen.size;
+  show(1, `<h1>Step 1: Find the risks</h1><p>This is an artist's page. Click <b>"What could go wrong?"</b> under all four parts. (${n} of 4 done)</p>
+  ${box("yung.nova's page", `<div class="profile"><div class="pic" aria-hidden="true"></div><div><b>yung.nova</b><br><small>underground artist, age 27, 1,204 fans</small></div></div>
+  ${STOPS.map(s=>`<div class="item"><b>${s.name}</b>${s.screen}<br>${S.seen.has(s.id)?`<div class="note"><b>Risk:</b> ${s.risk}</div><div class="lens"><b>Why this works on people</b>${s.lens}</div>`:`<button class="link" data-id="${s.id}">What could go wrong?</button>`}</div>`).join('')}`)}
+  <div class="row"><button class="go" id="next" ${n<4?'disabled':''}>Go to step 2</button></div>`);
+  app.querySelectorAll('[data-id]').forEach(b=>b.addEventListener('click',()=>{ const y=scrollY; S.seen.add(b.dataset.id); beep(520,780); tour(); scrollTo(0,y); }));
+  on('next',briefing);
+}
+
+function briefing(){
+  show(2, `<h1>Step 2: Add safety features</h1>
+  ${box('Your goal', `<p>Spend up to <b>12 points</b> on features that protect fans. Each one changes four scores. <b>Higher is better for all four.</b></p><ul><li><b>Safety:</b> how protected fans are</li><li><b>Privacy:</b> how private their chats and data stay</li><li><b>Trust:</b> how willing they are to speak up</li><li><b>Growth:</b> how fast the site gets popular</li></ul><p>${calm?'Timers are off, so take your time.':'You will have 2 minutes once you press the button.'}</p>`)}
+  <div class="row"><button class="go" id="begin">I'm ready</button></div>`);
+  on('begin',build);
+}
+
+function build(){
+  S.picks.clear(); S.off={}; S.receipts=[];
+  show(2, `<h1>Pick your features</h1>
+  <div class="hud"><div class="hudtop"><span id="cr"></span><span id="clock">${calm?'No timer':'Time left '+clockText(BUILD_TIME)}</span></div><div id="m"></div></div>
+  <div class="box"><table><tr><th>Feature</th><th>Cost</th><th></th></tr>${GUARDS.map(g=>`<tr data-row="${g.id}"><td><b>${g.name}</b><br><small>${g.d}</small></td><td></td><td class="act"><button data-id="${g.id}"></button></td></tr>`).join('')}</table></div>
+  <div class="row"><button class="go" id="launch">Launch the site</button><small>Add at least one feature first.</small></div>`);
+  const paint=()=>{
+    const left=BUDGET-spent(); $('cr').textContent=`Points left: ${left}`; $('m').innerHTML=meters(scores());
+    GUARDS.forEach(g=>{ const row=app.querySelector(`[data-row="${g.id}"]`), b=row.querySelector('button'), has=S.picks.has(g.id);
+      row.classList.toggle('on',has); row.cells[1].textContent=cost(g); b.textContent=has?'Remove':'Add'; b.disabled=!has&&cost(g)>left; b.setAttribute('aria-label',(has?'Remove ':'Add ')+g.name); });
+    $('launch').disabled=!S.picks.size;
+  };
+  app.querySelectorAll('[data-id]').forEach(b=>b.addEventListener('click',()=>{ const id=b.dataset.id; S.picks.has(id)?S.picks.delete(id):S.picks.add(id); beep(440,660); paint(); }));
+  on('launch',launch); paint();
+  if(calm) return;
+  let t=BUILD_TIME, open=null;
+  timer=setInterval(()=>{
+    if(calm) return;
+    t--; const c=$('clock'); c.textContent='Time left '+clockText(t); c.classList.toggle('hot',t<=20);
+    if(open && --open.left<=0){ S.receipts.push([open.h.title,'You ignored it']); open=null; $('toast').innerHTML=''; }
+    const h=HYPE.find(x=>x.at===t);
+    if(h){ open={h,left:14}; beep(880,880);
+      $('toast').innerHTML=`<div class="win"><h2>${h.title}</h2><div><p>${h.text}</p><div class="row"><button id="yes">${h.yes}</button><button id="no">${h.no}</button></div><small>This closes by itself soon.</small></div></div>`;
+      const answer=yes=>{ let note=yes?'You chose "'+h.yes+'"':'You chose "'+h.no+'"';
+        open=null; $('toast').innerHTML='';
+        if(yes&&h.id==='invest'){ S.off.open=1; S.picks.add('open'); }
+        if(yes&&h.id==='flash'){ S.off.report=1; if(!S.picks.has('report')){ if(BUDGET-spent()>=2) S.picks.add('report'); else note+=', but did not have enough points'; } }
+        S.receipts.push([h.title,note]);
+        if(yes&&h.id==='rival'){ launch(); return; }
+        paint(); };
+      on('yes',()=>answer(true)); on('no',()=>answer(false));
+    }
+    if(t<=0) launch();
+  },1000);
+}
+
+function launch(){
+  const p=S.picks, s=scores(), out=[];
+  if(p.has('open')) out.push('Signups jumped. So did unwanted messages from adults.');
+  if(p.has('scanall')) out.push('Fans found out the company reads everything. Many are leaving to chat elsewhere.');
+  if(p.has('limits')&&!p.has('age')) out.push('Without age checks, adults can type a fake birthday and get around your block.');
+  if(p.has('age')) out.push('A few adults were marked as teens and are asking for a fix.');
+  if(p.has('warn')) out.push('Message warnings helped some fans early. A few were false alarms.');
+  if(!p.has('pause')) out.push('Chats are moving to other apps with nothing to slow them down.');
+  out.push(p.has('report')?'More fans are reporting because they can see what happens next.':'Many fans start a report and give up.');
+  show(2, `<h1>Your site is live</h1>${box('Your scores', meters(s))}${box('What happened in the first week', `<ul>${out.map(o=>`<li>${o}</li>`).join('')}</ul>`)}
+  <div class="row"><button class="go" id="q">Go to step 3</button></div>`);
+  beep(523,659,784);
+  on('q',reportBrief);
+}
+
+function reportBrief(){
+  show(3, `<h1>Step 3: Handle reports</h1>${box('You are now the moderator', `<p>Five fans need help. Read each report and choose one:</p><ul>${Object.values(ACTIONS).map(a=>`<li>${a}</li>`).join('')}</ul><p>The features you added decide how much information you get.</p><p>${calm?'Timers are off.':'You have 30 seconds for each report.'}</p>`)}<div class="row"><button class="go" id="begin">Open the first report</button></div>`);
+  on('begin',()=>{ S.q=0; S.right=0; S.missed=0; queue(); });
+}
+
+function queue(){
+  const r=QUEUE[S.q], p=S.picks, flag=[0,3].includes(S.q);
+  const facts=[
+    ['Is a minor involved?', p.has('age')?(flag?'Likely yes':'No sign of it'):'Unknown (no age check)'],
+    ['Proof from the fan', p.has('report')?'Attached privately':'None (no private reporting)'],
+    ['Message warning', p.has('warn')||p.has('scanall')?(flag?'Risky pattern found':'Nothing found'):'Unknown (no message warnings)']
+  ];
+  show(3, `<h1>Report ${S.q+1} of ${QUEUE.length}</h1>
+  <div class="hud"><div class="hudtop"><span>Correct so far: ${S.right}</span><span id="clock">${calm?'No timer':'Time left '+clockText(REPORT_TIME)}</span></div></div>
+  ${box('From: '+r.from, `<p>${r.text}</p>`)}
+  <table>${facts.map(f=>`<tr><th>${f[0]}</th><td>${f[1]}</td></tr>`).join('')}</table>
+  <p><b>What do you do?</b></p><div class="opts">${Object.entries(ACTIONS).map(([k,v])=>`<button data-a="${k}">${v}</button>`).join('')}</div><div id="fb" aria-live="polite"></div>`);
+  let t=REPORT_TIME, done=false;
+  const answer=a=>{
+    if(done) return; done=true; stop();
+    const ok=a===r.best;
+    if(ok){ S.right++; beep(660,880); } else { if(r.best==='urgent') S.missed++; beep(220); }
+    app.querySelectorAll('[data-a]').forEach(x=>{ x.disabled=true; if(x.dataset.a===a) x.style.fontWeight='bold'; });
+    const last=S.q===QUEUE.length-1;
+    $('fb').innerHTML=box(ok?'Correct':a?'Not the best choice':'Time ran out', `${ok?'':`<p><b>Best choice:</b> ${ACTIONS[r.best]}</p>`}<p>${r.why}</p>`, ok?'good':'bad')+`<div class="row"><button class="go" id="nx">${last?'See your results':'Next report'}</button></div>`;
+    on('nx',()=>{ if(last) results(); else { S.q++; queue(); } });
+    $('nx').scrollIntoView({block:'nearest'});
+  };
+  app.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',()=>answer(b.dataset.a)));
+  if(!calm) timer=setInterval(()=>{ if(calm) return; t--; const c=$('clock'); c.textContent='Time left '+clockText(t); c.classList.toggle('hot',t<=10); if(t<=0) answer(null); },1000);
+}
+
+function results(){
+  const s=scores(), p=S.picks;
+  const total=(s.safety+s.privacy+s.trust)/3*.6 + S.right/QUEUE.length*40 - S.missed*10;
+  const [letter,title]= total>=76?['A','Fans are in good hands']: total>=64?['B','Strong, with some gaps']: total>=50?['C','Fans are still exposed']:['D','Not ready to launch'];
+  const gaps=GUARDS.filter(g=>!p.has(g.id)&&!['open','scanall'].includes(g.id)).map(g=>g.name);
+  const share=`I got a ${letter} in Safety Studio. Safety ${s.safety}, Privacy ${s.privacy}, Trust ${s.trust}, Growth ${s.growth}. Reports: ${S.right}/${QUEUE.length}.`;
+  const replayLink = 'signal-check.html#' + ['replay', ...p].join('-');
+  show(4, `<h1>Your results</h1>
+  ${box('Next: part 3', `<p>See what your choices change on the fan's phone.</p><p><a class="go" href="${replayLink}">Replay the fan's week</a></p>`)}
+  ${box('Your grade', `<div class="grade">${letter}</div><p class="center"><b>${title}</b><br>You got ${S.right} of ${QUEUE.length} reports right. ${S.missed?`Emergencies you missed: ${S.missed}. In real life, that delay can leave someone in danger.`:'You caught every emergency.'}</p><p class="center"><button id="copy">Copy my result</button><br><span id="copied" aria-live="polite"></span></p>`)}
+  ${box('Your scores', meters(s))}
+  ${box('Did you notice we were rushing you?', `<p>The waiting fans, the countdown and the pop-ups were there to make you afraid of missing out. People who want to hurt young fans use pressure too, such as "answer now" or "don't miss this."</p>
+  ${calm&&!S.receipts.length?'<p>You played with timers off, so no pop-ups appeared.</p>':S.receipts.length?`<ul>${S.receipts.map(x=>`<li><b>${x[0]}:</b> ${x[1]}<div class="lens"><b>Why this works on people</b>${PRESSURE[x[0]]}</div></li>`).join('')}</ul>`:'<p>You launched before any pop-ups appeared.</p>'}
+  <p><b>Think about it:</b> where would you add a pause so a young fan has time to think?</p>`)}
+  ${box('What you could still add', `<p>${gaps.length?gaps.join(', '):'You added every protective feature on the list.'}</p>`)}
+  ${box('The research', `<p><a href="https://www.missingkids.org/cybertiplinedata" target="_blank" rel="noopener">NCMEC</a> reports 1.4 million online enticement reports in 2025, across the internet broadly. A 2024 reporting law affected the increase.</p><p><a href="https://help.soundcloud.com/hc/en-us/articles/14906034348059-Privacy-and-Safety-in-the-Fans-Tool" target="_blank" rel="noopener">SoundCloud's help center</a> describes a setting that limits messages to people you follow.</p><ul><li><a href="https://www.britannica.com/print/article/2231823" target="_blank" rel="noopener">Britannica on parasocial interaction</a></li><li><a href="https://www.influenceatwork.com/6-principles-of-persuasion/" target="_blank" rel="noopener">Cialdini&#39;s principles of persuasion</a></li><li><a href="https://pubmed.ncbi.nlm.nih.gov/15257832/" target="_blank" rel="noopener">Suler, The online disinhibition effect (2004)</a></li><li><a href="https://www.nspcc.org.uk/preventing-abuse/child-abuse-and-neglect/grooming/" target="_blank" rel="noopener">NSPCC on grooming</a></li></ul><p><small>Scores, grades and report answers are simplified for learning. They are not research results or official moderation rules.</small></p>`)}
+  <p>Work in UX, AI, trust and safety or cybersecurity? <a href="https://www.linkedin.com/in/oluladipoinsights" target="_blank" rel="noopener">Contact Olu Ladipo on LinkedIn</a>.</p>
+  <div class="row"><button class="go" id="again">Play again</button></div>`);
+  on('copy',()=>{ const fail=()=>$('copied').textContent=share; try{ navigator.clipboard.writeText(share).then(()=>$('copied').textContent='Copied!',fail); }catch(e){ fail(); } });
+  on('again',briefing);
+}
+
+function help(){
+  show(0, `<h1>You left the game</h1>${box('Get help', `<p>If someone is in immediate danger in the US, call 911.</p><p>To report online exploitation of a child, use the NCMEC CyberTipline at <a href="https://report.cybertip.org" target="_blank" rel="noopener">report.cybertip.org</a> or call 1-800-843-5678.</p><p>Telling an adult you trust is a good first step. What happened is not your fault.</p>`)}<div class="row"><button id="home">Back to the start</button></div>`);
+  on('home',intro);
+}
+on('exit',help);
+on('sound',()=>{ soundOn=!soundOn; $('sound').textContent='sound: '+(soundOn?'on':'off'); beep(440,660); });
+on('calm',()=>{ calm=!calm; $('calm').textContent='timers: '+(calm?'off':'on'); if(calm){ $('toast').innerHTML=''; const c=$('clock'); if(c){ c.textContent='No timer'; c.classList.remove('hot'); } } });
+if(location.hash==='#design'){ reset(); briefing(); } else intro();
+</script>
+</body>
+</html>

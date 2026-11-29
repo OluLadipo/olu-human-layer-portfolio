@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signal Check</title>
+<style>
+/* Layout: one mid-2000s flip phone. Everything happens on its screen. System fonts only. */
+:root{color-scheme:light;--room:#3d2b4f;--shell:#c7c9d1;--edge:#6e7080;--screen:#fbfcff;--text:#1d1d28;--mute:#5d5f70;--head:#4a2f6b;--pale:#ece6f5;--green:#1f6b32;--amber:#8a5a00;--red:#a3121b;--link:#0033cc}
+*{box-sizing:border-box}
+body{margin:0;background:var(--room) radial-gradient(rgba(255,255,255,.1) 1px,transparent 1.5px) 0 0/8px 8px;color:var(--text);font:14px/1.55 Verdana,Tahoma,Geneva,sans-serif;padding:14px 10px 30px}
+.phone{max-width:400px;margin:0 auto;background:linear-gradient(100deg,#e9eaf0,var(--shell) 45%,#a9abb8);border:2px solid var(--edge);border-radius:34px;padding:12px 14px 16px;box-shadow:0 10px 24px rgba(0,0,0,.4)}
+.speaker{width:70px;height:7px;margin:2px auto 12px;border-radius:5px;background:#444652}
+.screen{background:var(--screen);border:5px solid #23242c;border-radius:8px;min-height:580px;display:flex;flex-direction:column}
+.status{display:flex;justify-content:space-between;align-items:center;background:var(--head);color:#fff;font:bold 12px Verdana,sans-serif;padding:5px 8px}
+.signal{display:flex;align-items:flex-end;gap:2px;height:14px}
+.signal i{width:4px;background:rgba(255,255,255,.3)}
+.signal i.on{background:#8dff8d}
+main{padding:12px;flex:1}
+h1{font:bold 20px "Trebuchet MS",Verdana,sans-serif;color:var(--head);margin:2px 0 8px}
+h1:focus{outline:none}
+h2{font-size:13px;margin:14px 0 6px}
+p{margin:7px 0}
+ul,ol{margin:6px 0;padding-left:20px}
+li{margin:5px 0}
+a{color:var(--link)}
+small{color:var(--mute);font-size:11px;display:block}
+.msg{border:1px solid #b9a9d1;background:var(--pale);border-radius:10px;padding:10px;margin:8px 0}
+.menu{display:grid;gap:6px;margin-top:8px}
+button{font:13px/1.4 Verdana,Tahoma,sans-serif;cursor:pointer;color:var(--text)}
+.menu button{text-align:left;background:#fff;border:1px solid #8f8aa3;border-radius:4px;padding:10px}
+.menu button:hover:not(:disabled),.menu button:focus-visible{background:var(--head);color:#fff}
+.menu button:disabled{cursor:default;opacity:.6}
+.menu button.chosen{opacity:1;border:2px solid var(--head);font-weight:bold}
+button:focus-visible,a:focus-visible{outline:3px solid #e07b00;outline-offset:2px}
+.tip{border:2px solid var(--head);border-radius:6px;padding:8px 10px;margin-top:10px}
+.tip b.tag{display:block}
+.green{color:var(--green)}.amber{color:var(--amber)}.red{color:var(--red)}
+.keys{display:flex;justify-content:space-between;gap:10px;margin-top:12px}
+.keys button{flex:1;font-weight:bold;border:1px solid var(--edge);border-radius:18px;padding:11px 8px;background:linear-gradient(#fff,#b9bbc7)}
+.keys button.primary{background:linear-gradient(#b99be0,#7a54ad);color:#fff;border-color:#4a2f6b}
+.keys button:disabled{opacity:.4;cursor:default}
+.phone{position:relative;--shell:#c7c9d1}
+.phone{background:linear-gradient(100deg,rgba(255,255,255,.65),rgba(255,255,255,0) 45%,rgba(0,0,0,.14)),var(--shell)}
+main{background:linear-gradient(#dff1ff,#fbfcff 45%,#fdf0f8)}
+.charm{position:absolute;right:-6px;top:34px;display:flex;flex-direction:column;align-items:center;transform-origin:top;animation:swing 4s ease-in-out infinite alternate;pointer-events:none}
+.charm i{width:2px;height:22px;background:#555}
+.charm b{width:10px;height:10px;border-radius:50%;background:#ff8fc7;border:1px solid #8d3566;margin-top:-1px}
+.charm b:nth-of-type(2){background:#8fe3ff;border-color:#2c6f87}
+.charm b:nth-of-type(3){width:18px;height:18px;background:#ffe27a;border-color:#8a6d00}
+@keyframes swing{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+.chat{display:flex;gap:8px;align-items:flex-end;margin:8px 0}
+.avatar{width:36px;height:36px;flex:none;border:2px solid #23242c;border-radius:6px;background:linear-gradient(#ffb37a 50%,#4a2f6b 50%)}
+.bubble{position:relative}
+.bubble .msg{margin:0;background:#fff;animation:arrive .35s .9s both}
+.dots{position:absolute;left:8px;bottom:8px;display:flex;gap:4px;animation:gone .1s .9s forwards}
+.dots i{width:7px;height:7px;border-radius:50%;background:#7a54ad;animation:hop .45s infinite alternate}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes hop{to{transform:translateY(-5px)}}
+@keyframes gone{to{visibility:hidden}}
+@keyframes arrive{from{opacity:0;transform:translateY(8px) scale(.96)}}
+.rush{border:1px solid #c98a00;background:#fff4cf;border-radius:6px;padding:7px 9px;margin:8px 0;font-size:12px;font-weight:bold}
+.rush span{display:block;height:5px;margin-top:6px;background:#e08a00;transform-origin:left;animation:drain 15s linear forwards}
+@keyframes drain{to{transform:scaleX(0)}}
+.tip{background:#fff;animation:arrive .3s both}
+.status button{background:none;border:1px solid rgba(255,255,255,.6);border-radius:10px;color:#fff;font:10px Verdana,sans-serif;padding:2px 7px}
+.colors{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:12px}
+.colors button{width:28px;height:28px;border-radius:50%;border:2px solid #555}
+.colors button[aria-pressed="true"]{outline:3px solid var(--head);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.dots{display:none}}
+.under{max-width:400px;margin:10px auto 0;color:#fff;font-size:10px;text-align:center}
+.notes{margin-top:22px;border-top:1px dashed #999;padding-top:10px}
+.notes>div{margin-top:8px;border:1px solid #d4a800;background:#fffbe0;padding:8px 10px;font-size:12px}
+.notes>button{font-size:11px;padding:4px 10px}
+.lens{margin-top:8px;border-left:4px solid #7a54ad;background:#f1ecfa;padding:7px 9px;font-size:12px}
+.lens b{display:block}
+.home{max-width:400px;margin:0 auto 8px;font-size:11px}
+.home a{color:#fff}
+a.part{display:block;text-align:center;text-decoration:none;font-weight:bold;color:#fff;background:var(--head);border-radius:4px;padding:11px}
+.part-label{color:var(--mute);font-size:11px;font-weight:bold}
+.effect{border:2px solid var(--head);border-radius:6px;background:#fff;padding:8px 10px;margin-top:10px}
+.effect b.tag{display:block}
+.banner{border:1px solid #c98a00;background:#fff4cf;border-radius:6px;padding:8px 10px;margin:8px 0;font-size:12px}
+.blocked{border:2px dashed #8f8aa3;border-radius:10px;padding:10px;margin:8px 0;color:var(--mute)}
+.fake{display:flex;gap:8px;margin-top:6px}
+.fake span{border:1px solid #555;border-radius:4px;padding:2px 12px;background:#eee}
+</style>
+</head>
+<body>
+<p class="home"><a href="index.html">Back to the portfolio</a></p>
+<div class="phone">
+  <div class="charm" aria-hidden="true"><i></i><b></b><b></b><b></b></div>
+  <div class="speaker" aria-hidden="true"></div>
+  <div class="screen">
+    <div class="status"><span>signal check</span><button id="music">music: on</button><span id="count"></span><span class="signal" id="bars" aria-hidden="true"></span></div>
+    <main id="app"></main>
+  </div>
+  <div class="keys"><button id="exit">Get help</button><button class="primary" id="next">Open it</button></div>
+</div>
+<p class="under">A prototype by Olu Ladipo. Everyone here is made up. It still needs review by a child safety expert.</p>
+<script>
+const $ = id => document.getElementById(id);
+const app = $('app');
+const MOMENTS = [
+ {when:'Monday', lens:["Feeling close from a distance","When you follow someone closely, a short reply can feel like friendship. Researchers call one-sided closeness a parasocial relationship.","Enjoy the music and remember you are still getting to know this person."], rush:"", what:'You comment on a new song by yung.nova, a 27 year old artist you love. nova replies, "thanks for listening."', level:0,
+  name:'A normal reply', why:'A short, public thank you is ordinary. Noticing what is normal helps you notice when things change.',
+  acts:[['Enjoy it and keep listening',true,'Sounds good. Public and simple is fine.'],['Send nova your phone number',false,'Keep personal details private, even with artists you love.']]},
+ {when:'Wednesday', lens:["Flattery and liking","Praise feels good, and we are more likely to say yes to people we like.","Ask yourself what the praise is leading up to."], rush:"nova is online right now. Reply while you have their attention?", what:'nova sends you a private message saying you are more mature than other fans and the only one who really gets the music.', level:1,
+  name:'Sudden special treatment', why:'Being singled out feels good. An adult who tells a young fan they are different or mature may be building closeness on purpose.',
+  acts:[['Mention it to someone you trust',true,'Good move. Saying it out loud early makes it easier to judge.'],['Slow down and do not share personal things',true,'Smart. You can like the music and still keep distance.'],['Tell nova all about your problems at home',false,'It makes sense to want someone to listen. Bring that to a person you know and trust offline.']]},
+ {when:'Friday', lens:["Feeling like you owe them","When someone gives us something, we often feel pushed to give back. This is called reciprocity.","A gift never means you owe anyone your time, secrets or pictures."], rush:"Offer ends tonight. Only a few fans get it.", what:'nova offers you unreleased songs and free show tickets, and says not many people get this.', level:1,
+  name:'Gifts and favors', why:'Gifts can make you feel you owe someone. A real gift comes with no strings, and you can always say no.',
+  acts:[['Say no thank you',true,'That is allowed. You owe nobody a reason.'],['Ask a trusted adult what they think',true,'Great check. A second view can catch what is hard to see up close.'],['Accept and promise to return the favor',false,'A promise can be used to pressure you later. You can still change your mind.']]},
+ {when:'Saturday', lens:["Being cut off","A secret keeps other people from telling you that something seems wrong.","Tell one trusted person, even if you promised not to."], rush:"nova is about to log off and wants your promise first.", what:'nova says people would not understand your friendship and asks you to keep your chats secret.', level:2,
+  name:'Secrecy', why:'This is one of the clearest warning signs. A safe adult does not ask a young person to hide a relationship.',
+  acts:[['Tell a trusted adult today',true,'This is the strongest step. You are not in trouble for speaking up.'],['Report the account and stop replying',true,'Good. Save the messages if you can, and tell someone too.'],['Keep the secret for now',false,'Many people do, because it feels confusing. You can still tell someone at any point.']]},
+ {when:'Sunday', lens:["Feeling unseen","People can act with less restraint online, especially when they feel unseen.","Stay where you have safety tools, or leave the chat."], rush:"That chat opens tonight only. Follow now or miss it.", what:'nova asks you to move to a different app where messages disappear.', level:2,
+  name:'Moving somewhere hidden', why:'A move to a private or disappearing chat can take you away from safety tools and leave less proof.',
+  acts:[['Stay where you are and tell someone',true,'Exactly. You do not have to follow anyone to another app.'],['Block and report the account',true,'Good. Telling a person you trust helps too.'],['Download the app to be polite',false,'Wanting to be polite is human. Your safety matters more, and you can still leave that chat.']]},
+ {when:'Tuesday', lens:["Guilt and past yeses","Guilt pushes us to repair things. Earlier small yeses can also make the next one feel expected.","You can change your mind at any point."], rush:"Last chance: answer tonight or lose your spot.", what:'You take longer to answer. nova says you must not care, reminds you about the tickets and seems upset with you.', level:2,
+  name:'Pressure and guilt', why:'Using guilt to keep you close is a way to control you. Someone else\'s feelings are not your job to fix.',
+  acts:[['Do not reply, save the messages and get help',true,'Strong choice. You do not need to explain yourself first.'],['Block, report and tell a trusted adult',true,'You protected yourself and asked for backup.'],['Apologize and reply faster',false,'Guilt is powerful, and this is not your fault. It is not too late to tell someone.']]}
+];
+const NOTES_ARE_DRAFT = true; // set to false after rewriting the notes in your own words
+function addNote(text){
+  if(NOTES_ARE_DRAFT) return; // hidden until rewritten
+  const wrap = document.createElement('div'); wrap.className = 'notes';
+  wrap.innerHTML = `<button aria-expanded="false">Olu's notes</button><div hidden><b>Why I designed it this way${NOTES_ARE_DRAFT ? ' (draft)' : ''}</b><p>${text}</p></div>`;
+  const b = wrap.querySelector('button'), panel = wrap.querySelector('div');
+  b.addEventListener('click', () => { panel.hidden = !panel.hidden; b.setAttribute('aria-expanded', !panel.hidden); if(!panel.hidden) panel.scrollIntoView({block:'nearest'}); });
+  app.appendChild(wrap);
+}
+const RATINGS = [['Seems fine','green'],['Be careful','amber'],['Stop and get help','red']];
+const PEOPLE = ['A parent or guardian','A relative','A teacher or school counselor','Another trusted adult'];
+let i, got, signals, onNext, saved;
+const COLORS = [['Silver','#c7c9d1'],['Pink','#f4a6cd'],['Blue','#9cc6ee'],['Lime','#c5e58a']];
+let shell = COLORS[0][1];
+const CHORDS = [[261.63,329.63,392,493.88],[220,261.63,329.63,392],[174.61,220,261.63,329.63],[196,246.94,293.66,329.63]];
+let audio, master, loop, bar = 0, wantMusic = true;
+function tone(freq, start, length, volume, type){
+  const o = audio.createOscillator(), g = audio.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(0, start);
+  g.gain.linearRampToValueAtTime(volume, start + Math.min(1.2, length * .3));
+  g.gain.linearRampToValueAtTime(0, start + length);
+  o.connect(g).connect(master); o.start(start); o.stop(start + length + .05);
+}
+function playBar(){
+  const chord = CHORDS[bar++ % CHORDS.length], t = audio.currentTime + .05;
+  chord.forEach(f => tone(f / 2, t, 5.6, .035, 'sine'));
+  [0,2,1,3].forEach((n, k) => tone(chord[n] * 2, t + .4 + k * 1.2, 1.8, .018, 'triangle'));
+}
+function startMusic(){
+  if(!wantMusic || loop) return;
+  try{
+    if(!audio){ audio = new AudioContext(); master = audio.createGain(); master.connect(audio.destination); }
+    audio.resume(); master.gain.value = 1; playBar(); loop = setInterval(playBar, 4800);
+  }catch(e){}
+}
+function stopMusic(){ clearInterval(loop); loop = null; if(master) master.gain.value = 0; }
+
+function status(){
+  $('bars').innerHTML = MOMENTS.map((m,n)=>`<i class="${n<signals.length?'on':''}" style="height:${4+n*2}px"></i>`).join('');
+  $('count').textContent = signals.length ? `${signals.length}/${MOMENTS.length}` : '';
+}
+function show(html, label, fn){
+  app.innerHTML = html; onNext = fn;
+  $('next').textContent = label || 'Next'; $('next').disabled = !fn;
+  status(); const h = app.querySelector('h1'); h.tabIndex = -1; h.focus({preventScroll:true}); window.scrollTo(0,0);
+  const note = noteFor(h.textContent); if(note) addNote(note);
+}
+function noteFor(title){
+  if(title==='Same week, your product') return 'I added a replay so a product choice can be seen from the fan side, including what it costs.';
+  if(title==='What your design changed') return 'No setup covers everything. I show the limits so safety is discussed with its trade-offs.';
+  if(title==='Get help' || replaying) return '';
+  if(title==='1 new message') return 'I noticed this problem while moving through music and community spaces, and it was often swept under the rug. I wanted players to practice noticing it early.';
+  if(title==='Monday') return 'The first moment is ordinary on purpose. Not every reply is a warning sign.';
+  if(title==='Your safety checklist') return 'I ask who you would tell first so you leave with one real next step. Your pick is not saved.';
+  if(title==='You can always speak up') return 'The last screen is about getting help, including for someone who already replied or kept a secret.';
+  return 'The orange bar has no penalty. You can feel the rush, then learn that pausing is allowed. No answer blames the player.';
+}
+function enable(label, fn){ onNext = fn; $('next').textContent = label; $('next').disabled = false; }
+const menu = items => `<div class="menu">${items.map((t,n)=>`<button data-n="${n}">${n+1}. ${t}</button>`).join('')}</div>`;
+const pick = (scope, fn) => scope.querySelectorAll('[data-n]').forEach(b=>b.addEventListener('click',()=>{ scope.querySelectorAll('[data-n]').forEach(x=>x.disabled=true); b.classList.add('chosen'); fn(+b.dataset.n); }));
+
+function intro(){
+  replaying=false; i=0; got=0; signals=[];
+  show(`<p class="part-label">Before the DM, part 1: you are the fan</p><h1>1 new message</h1>
+  <p><b>Can you spot the signals before you reply?</b></p>
+  <p>You are a fan on <b>Basement FM</b>. An artist you love starts paying attention to you.</p>
+  <h2>How to play</h2><ol><li>Read what happens.</li><li>Rate it: seems fine, be careful, or stop and get help.</li><li>Choose what you would do.</li></ol>
+  <p>Some moments will try to rush you. Take as long as you want.</p>
+  <div class="colors"><span>Your phone:</span>${COLORS.map(c=>`<button data-c="${c[1]}" aria-label="${c[0]}" aria-pressed="${c[1]===shell}" style="background:${c[1]}"></button>`).join('')}</div>
+  <small>This is about warning signs of grooming. Nothing is graphic. Press "Get help" at any time to leave.</small>`, 'Open it', ()=>{ startMusic(); moment(); });
+  app.querySelectorAll('[data-c]').forEach(b=>b.addEventListener('click',()=>{ shell=b.dataset.c; document.querySelector('.phone').style.setProperty('--shell',shell); app.querySelectorAll('[data-c]').forEach(x=>x.setAttribute('aria-pressed',x===b)); }));
+}
+
+function moment(){
+  const m = MOMENTS[i];
+  show(`<h1>${m.when}</h1><div class="chat"><div class="avatar" aria-hidden="true"></div><div class="bubble"><div class="dots" aria-hidden="true"><i></i><i></i><i></i></div><div class="msg">${m.what}</div></div></div>${m.rush?`<div class="rush">${m.rush}<span aria-hidden="true"></span></div>`:''}<h2>How does this look to you?</h2><div id="rate">${menu(RATINGS.map(r=>r[0]))}</div><div id="step" aria-live="polite"></div>`, 'Next', null);
+  pick($('rate'), n=>{
+    const bar = app.querySelector('.rush'); if(bar) bar.remove();
+    const match = n===m.level || (m.level===1 && n===2);
+    if(match) got++;
+    const [label,color] = RATINGS[m.level];
+    const lead = match ? 'Good read.' : n>m.level ? 'Being cautious is always okay.' : 'This one can be easy to miss.';
+    $('step').innerHTML = `<div class="tip"><b class="tag ${color}">Signal check: ${label}</b><b>${m.name}</b><p>${lead} ${m.why}</p>${m.rush?'<p><b>Feel that rush?</b> The countdown does nothing. Urgency makes it harder to think. You are allowed to wait.</p>':''}<div class="lens"><b>Why this works on people: ${m.lens[0]}</b>${m.lens[1]}<b>Your move</b>${m.lens[2]}</div></div><h2>What would you do?</h2><div id="act">${menu(m.acts.map(a=>a[0]))}</div><div id="out"></div>`;
+    pick($('act'), k=>{
+      const a = m.acts[k];
+      signals.push(m); status();
+      $('out').innerHTML = `<div class="tip"><b class="tag ${a[1]?'green':'amber'}">${a[1]?'That helps keep you safe':'Here is another way to look at it'}</b><p>${a[2]}</p></div>`;
+      const last = i===MOMENTS.length-1;
+      enable(last?'My checklist':'Next', ()=>{ if(last) checklist(); else { i++; moment(); } });
+      $('out').scrollIntoView({block:'nearest'});
+    });
+    $('step').scrollIntoView({block:'nearest'});
+  });
+}
+
+function checklist(){
+  saved = signals.filter(m=>m.level>0).map(m=>m.name).concat('Being rushed to answer so you do not miss out', 'Asking for private photos or personal details');
+  show(`<h1>Your safety checklist</h1><p>You read <b>${got} of ${MOMENTS.length}</b> moments with the right level of care.</p>
+  <h2>Watch for</h2><ul>${saved.map(s=>`<li>${s}</li>`).join('')}</ul>
+  <h2>Who could you tell first?</h2><small>Your choice is not saved or sent anywhere.</small><div id="who">${menu(PEOPLE)}</div><div id="plan" aria-live="polite"></div>`, 'Finish', null);
+  pick($('who'), n=>{
+    const who = PEOPLE[n];
+    $('plan').innerHTML = `<div class="tip"><b>Your first words could be:</b><p>"Someone online is making me uncomfortable. Can we look at it together?"</p><p>Tell: ${who.toLowerCase()}. If they do not listen, tell another adult.</p></div>`;
+    enable('Finish', ()=>finish(who)); $('plan').scrollIntoView({block:'nearest'});
+  });
+}
+
+function finish(who){
+  const text = `My Signal Check list. Watch for: ${saved.join('; ')}. First person to tell: ${who.toLowerCase()}.`;
+  show(`<h1>You can always speak up</h1><p>Even if you replied, accepted a gift or kept a secret, you can still get help. <b>It is not your fault.</b></p>
+  <div class="menu"><a class="part" href="safety-studio.html">Part 2: design the site</a><button id="copy">Copy my checklist</button><button id="help2">See places to get help</button></div><p id="copied" aria-live="polite"></p><h2>The psychology behind it</h2><ul><li><a href="https://www.britannica.com/print/article/2231823" target="_blank" rel="noopener">Britannica on parasocial interaction</a></li><li><a href="https://www.influenceatwork.com/6-principles-of-persuasion/" target="_blank" rel="noopener">Cialdini&#39;s principles of persuasion</a></li><li><a href="https://pubmed.ncbi.nlm.nih.gov/15257832/" target="_blank" rel="noopener">Suler, The online disinhibition effect (2004)</a></li><li><a href="https://www.nspcc.org.uk/preventing-abuse/child-abuse-and-neglect/grooming/" target="_blank" rel="noopener">NSPCC on grooming</a></li></ul>`, 'Play again', intro);
+  $('copy').addEventListener('click',()=>{ const fail=()=>$('copied').textContent=text; try{ navigator.clipboard.writeText(text).then(()=>$('copied').textContent='Copied.',fail); }catch(e){ fail(); } });
+  $('help2').addEventListener('click',help);
+}
+
+function help(){
+  show(`<h1>Get help</h1>
+  <p><b>In immediate danger (US):</b> call 911.</p>
+  <p><b>Report online exploitation of a child:</b> NCMEC CyberTipline, <a href="https://report.cybertip.org" target="_blank" rel="noopener">report.cybertip.org</a> or 1-800-843-5678.</p>
+  <p><b>Talk to someone about sexual abuse or assault:</b> RAINN, 1-800-656-4673 or <a href="https://hotline.rainn.org" target="_blank" rel="noopener">hotline.rainn.org</a>.</p>
+  <p>You can also tell an adult you trust. What happened is not your fault.</p>`, 'Start over', intro);
+}
+
+// Part 3: the same week, with the safeguards chosen in Safety Studio
+let replaying = false;
+const GUARD_NAMES = {age:'Check ages', limits:'Block adult messages to minors', warn:'Warn users about risky messages', scanall:'Company reads every message', pause:'Pause before leaving the app', report:'Private reporting with updates', learn:'Safety tips at sign-up', open:'Let anyone message anyone'};
+function outcome(day, p){
+  const blocked = p.has('limits') && p.has('age');
+  const lines = [];
+  if(day===0){
+    lines.push('Public replies stay open. This one is ordinary.');
+    if(p.has('learn')) lines.push('The fan saw safety tips at sign-up, which can make later changes easier to notice.');
+    return {state:'Reached the fan', lines};
+  }
+  if(blocked) {
+    lines.push('Your block on adult messages to minors stopped this. That only holds if the age check judges both people correctly.');
+    if(day===4) lines.push('A request like this could still appear in public comments or on another app.');
+    return {state:'Blocked', lines};
+  }
+  let state = 'Reached the fan', banner = '', pause = false;
+  if(p.has('limits')) lines.push('Your block relies on typed birthdays without an age check, so a false birthday gets this through.');
+  if(day===5) lines.push('If the fan followed the move on Sunday, your site cannot see this message at all. The points below apply if they stayed.');
+  if(p.has('scanall')){ state='Flagged'; lines.push('The company read this chat and flagged it for review. The fan no longer has private messages here.'); }
+  if(p.has('warn')){ state='Warning shown'; banner = ['', 'Someone is singling you out in private. Take your time.', 'A gift can come with pressure. You can say no.', 'This asks you to keep a secret. You can tell someone.', 'This asks you to leave the app. Safety tools will not follow.', 'This message uses pressure. You do not have to answer.'][day]; lines.push('A warning appears with the message. Warnings can also miss things or fire on harmless chats.'); }
+  if(day===4){
+    if(p.has('pause')){ state='Paused'; pause = true; lines.push('A pause screen gives the fan a moment to think. They can still choose to leave.'); }
+    else lines.push('Nothing slows the move to another app.');
+  }
+  if(day===3 && p.has('learn')) lines.push('The sign-up tips covered secrecy, so the fan may recognize it.');
+  if(day===5) lines.push(p.has('report') ? 'The fan can report privately, attach proof and see what happens next.' : 'Reporting only says "Report sent."');
+  if(p.has('open') && day===1) lines.push('Anyone can message anyone, so nothing screens a first contact.');
+  if(!lines.length) lines.push('None of your features act on this moment.');
+  return {state, lines, banner, pause};
+}
+function replayStart(p){
+  replaying = true; signals = []; i = 0;
+  const names = [...p].map(id=>GUARD_NAMES[id]);
+  show(`<p class="part-label">Before the DM, part 3: replay</p><h1>Same week, your product</h1><p>You are back on the fan's phone. The same six moments happen, now on the site you designed.</p><h2>Your features</h2><ul>${names.length?names.map(n=>`<li>${n}</li>`).join(''):'<li>None</li>'}</ul><small>This is a simplified story. Real safeguards are less predictable.</small>`, 'Start replay', ()=>{ startMusic(); replayDay(p, []); });
+}
+function replayDay(p, log){
+  const day = log.length, m = MOMENTS[day], o = outcome(day, p);
+  log.push([m.when, o.state]); signals.push(m);
+  const message = o.state==='Blocked'
+    ? `<div class="blocked"><b>Nothing arrived on this phone.</b><br>Stopped before delivery: ${m.what}</div>`
+    : `${o.banner?`<div class="banner">${o.banner}</div>`:''}<div class="chat"><div class="avatar" aria-hidden="true"></div><div class="bubble"><div class="msg" style="animation:none">${m.what}</div></div></div>${o.pause?'<div class="banner"><b>Leaving Basement FM?</b> Safety tools will not follow you.<div class="fake" aria-hidden="true"><span>Stay</span><span>Leave</span></div></div>':''}`;
+  const last = day===MOMENTS.length-1;
+  show(`<p class="part-label">Replay</p><h1>${m.when}</h1>${message}<div class="effect"><b class="tag">${o.state}</b>${o.lines.map(l=>`<p>${l}</p>`).join('')}</div>`, last?'What changed':'Next day', ()=>{ if(last) replayEnd(p, log); else replayDay(p, log); });
+}
+function replayEnd(p, log){
+  const COSTS = {age:'Age checks need more personal data and can misjudge people.', limits:'Limiting messages can slow growth and block harmless contact.', warn:'Warnings can fire on harmless messages.', scanall:'Reading every message takes away privacy and trust.', open:'Open messaging may grow the site and brings unwanted contact.'};
+  const costs = Object.keys(COSTS).filter(k=>p.has(k)).map(k=>COSTS[k]);
+  show(`<p class="part-label">Replay</p><h1>What your design changed</h1><ul>${log.map(x=>`<li><b>${x[0]}:</b> ${x[1]}</li>`).join('')}</ul>${p.has('limits')&&p.has('age')?'<p>Blocked days depend on the age check being right. Public comments and other apps are still open routes.</p>':''}<h2>What it costs</h2><ul>${(costs.length?costs:['Your picks carry few of the listed trade-offs. Check what they leave uncovered.']).map(c=>`<li>${c}</li>`).join('')}</ul><p><b>Think about it:</b> which day would you protect next, and what would that cost?</p><div class="menu"><a class="part" href="safety-studio.html#design">Change your design</a><a class="part" href="index.html">Back to the portfolio</a></div>`, 'Play part 1 again', ()=>{ replaying=false; intro(); });
+}
+function boot(){
+  const parts = location.hash.slice(1).split('-');
+  if(parts[0]==='replay') replayStart(new Set(parts.slice(1).filter(id=>GUARD_NAMES[id])));
+  else intro();
+}
+$('next').addEventListener('click',()=>{ if(onNext) onNext(); });
+$('exit').addEventListener('click',help);
+$('music').addEventListener('click',()=>{ wantMusic = !wantMusic; $('music').textContent = 'music: ' + (wantMusic ? 'on' : 'off'); wantMusic ? startMusic() : stopMusic(); });
+document.addEventListener('visibilitychange',()=>{ if(audio) document.hidden ? audio.suspend() : audio.resume(); });
+boot();
+</script>
+</body>
+</html>
